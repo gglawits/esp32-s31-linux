@@ -4,12 +4,16 @@ ESP32S31_USB_SERIAL_JTAG_CONSOLE ?= 1
 # Uncached frame buffer for the LCD.  The Makefile sets it from the loader config.
 ESP32S31_FB_UNCACHED ?= 0
 
+# The PSRAM of hart 1 (the PMA region).  boards/<board>.conf may set it.
+ESP32S31_PSRAM_SIZE ?= 0x01000000
+
 # The CPU has no mstatush and the CLIC no SIE.  shared/ has the shared-memory
 # layout of the ESP-Hosted firmware, for poweroff and the cache lock.
 platform-genflags-y = -DFW_NO_MSTATUSH -DCLIC_NO_SIE \
 	-I$(platform_src_dir)/../../../shared \
 	-DESP32S31_USB_SERIAL_JTAG_CONSOLE=$(ESP32S31_USB_SERIAL_JTAG_CONSOLE) \
-	-DESP32S31_FB_UNCACHED=$(ESP32S31_FB_UNCACHED)
+	-DESP32S31_FB_UNCACHED=$(ESP32S31_FB_UNCACHED) \
+	-DESP32S31_PSRAM_SIZE=$(ESP32S31_PSRAM_SIZE)UL
 
 PLATFORM_RISCV_XLEN = 32
 PLATFORM_RISCV_ABI = ilp32

@@ -1,0 +1,30 @@
+# System
+uname -a; cat /etc/os-release | grep -E 'PRETTY|IMAGE_ID'
+cat /proc/cmdline
+grep -E 'MemTotal|MemAvailable' /proc/meminfo; free -k
+tty; grep ttyGS /proc/tty/drivers /proc/consoles; dmesg | grep -iE 'ttyGS0|ttyS0 at' | head -3
+cat /proc/mtd; df -h / /overlay 2>/dev/null; mount | grep -E ' / |overlay|ubi'
+dmesg | grep -iE 'psram|memory:|Kernel command|esp32_shm|hosted' | head -12
+# Wi-Fi and Bluetooth
+ip link; iw dev
+ip link set wlan0 up; sleep 2; iw dev wlan0 scan 2>&1 | grep -E '^BSS|SSID:|signal:' | head -24
+iw dev wlan0 scan 2>&1 | grep -c '^BSS'
+/etc/init.d/S40bluetooth start 2>&1 | tail -2; sleep 3; bluetoothctl show 2>&1 | head -8
+# Userland
+bash -c 'echo bash $BASH_VERSION'; ls --version | head -1; awk --version | head -1
+curl --version | head -1; openssl version; echo hi | openssl dgst -sha256
+lua -v; lua -e 'local c=require"cjson"; local s=require"socket"; local l=require"lfs"; print(c.encode({ok=true}), s._VERSION, l.currentdir())'
+micropython -c 'print("micropython ok")'
+nano --version | head -1; tmux -V; htop --version | head -1
+jq --version; sqlite3 --version | cut -c1-30; file --version | head -1; strace -V | head -1
+fastfetch --pipe 2>/dev/null | head -14
+# Tiny C Compiler
+tcc -v
+printf '#include <stdio.h>\nint main(void){ printf("hello from tcc on %%s\\n", "ESP32-S31"); return 0; }\n' > /tmp/h.c && tcc -o /tmp/h /tmp/h.c && /tmp/h
+printf '#include <stdio.h>\n#include <math.h>\nint main(void){ long long a=1234567890123LL; double d=3.0; printf("%%lld %%lld %%.6f %%.4f\\n", a/7, a%%1000, d/7.0, sqrt(2.0)); return 0; }\n' > /tmp/m.c && tcc -o /tmp/m /tmp/m.c -lm && /tmp/m
+printf '#include <stdio.h>\nint fib(int n){return n<2?n:fib(n-1)+fib(n-2);}\nint main(void){printf("fib(27)=%%d\\n",fib(27));return 0;}\n' > /tmp/f.c && tcc -run /tmp/f.c
+# Persistence and hardware
+echo persist-$(date +%s) > /root/persist.txt && sync && cat /root/persist.txt
+memtester 8M 1 | tail -2
+coremark 0x0 0x0 0x66 0 7 1 2000 2>&1 | grep -E 'Iterations/Sec|Correct'
+uptime; free -k

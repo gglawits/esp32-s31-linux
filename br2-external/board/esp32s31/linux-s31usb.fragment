@@ -1,0 +1,18 @@
+# An ESP32-S31 with 32 MB flash and 32 MB PSRAM, with the native USB
+# Serial/JTAG as its only port.  Buildroot merges this fragment after
+# linux-esp32s31.fragment for s31usb_defconfig: the settings here win.
+CONFIG_BUILTIN_DTB_NAME="espressif/esp32s31_s31usb"
+# The console is the USB Serial/JTAG (ttyGS0, the last console= and so
+# /dev/console); UART0 (ttyS0) stays a second console.
+CONFIG_CMDLINE="earlycon=sbi console=ttyS0,115200 console=ttyGS0 esp32_shm.radio_service=bt+154 root=/dev/mtdblock0 rootfstype=squashfs ro rootwait init=/sbin/overlay-init"
+CONFIG_SERIAL_ESP32_ACM=y
+# The WS2812 RGB LED of the Waveshare ESP32-S31-Zero (GPIO60), as
+# /sys/class/leds/rgb:status.
+CONFIG_NEW_LEDS=y
+CONFIG_LEDS_CLASS=y
+CONFIG_LEDS_CLASS_MULTICOLOR=y
+CONFIG_LEDS_ESP32S31_WS2812=y
+CONFIG_LEDS_TRIGGERS=y
+CONFIG_LEDS_TRIGGER_HEARTBEAT=y
+CONFIG_LEDS_TRIGGER_TIMER=y
+CONFIG_LEDS_TRIGGER_DEFAULT_ON=y

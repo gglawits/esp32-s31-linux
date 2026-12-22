@@ -17,7 +17,7 @@ build=build/$board
 # NAME FIELD of the partition table: field 4 is the offset, field 5 the size.
 part() {
 	awk -F'[ ,]+' -v n="$1" -v f="$2" '$1 == n { print $f }' \
-		"bootloader/partitions-${ROOT}root.csv"
+		"bootloader/${PARTITIONS:-partitions-${ROOT}root.csv}"
 }
 
 # OFFSET FILE MAX: print the region; stop when FILE has more than MAX bytes.

@@ -1,0 +1,5 @@
+# makeusers table of s31usb (see Buildroot's makeusers syntax):
+# user uid group gid password home shell groups comment
+# greg logs in with the password esp32s31, gets root with su (root's
+# password, also esp32s31) or sudo (greg's own password).
+greg -1 greg -1 =esp32s31 /home/greg /bin/bash sudo,dialout Greg

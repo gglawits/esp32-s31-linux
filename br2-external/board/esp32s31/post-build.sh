@@ -15,6 +15,31 @@ printf 'PRETTY_NAME="ESP32-S31 Linux %s"\nIMAGE_ID=esp32s31-linux-%s\nIMAGE_VERS
 grep -qF 'ttyS0::respawn:/sbin/getty -L -n -l /sbin/serial-autologin ttyS0 115200' "$1/etc/inittab" ||
 	{ echo "post-build.sh: no autologin getty on ttyS0 in /etc/inittab" >&2; exit 1; }
 test -x "$1/sbin/serial-autologin"
+# s31usb: its only port is the USB Serial/JTAG, so the same login on ttyGS0.
+if [ "$board" = s31usb ]; then
+	line='ttyGS0::respawn:/sbin/getty -L -n -l /sbin/serial-autologin ttyGS0 115200'
+	grep -qF "$line" "$1/etc/inittab" ||
+		sed -i "\,^ttyS0::respawn:,a $line" "$1/etc/inittab"
+	# No direct root login: the consoles ask for a user and a password
+	# (login without -f), an empty securetty refuses root on every tty,
+	# and dropbear refuses root (-w).  greg gets root with su or sudo.
+	printf '#!/bin/sh\n# SPDX-License-Identifier: MIT\n# s31usb: a login prompt; root may not log in (/etc/securetty).\nexec /bin/login\n' \
+		>"$1/sbin/serial-autologin"
+	: >"$1/etc/securetty"
+	# Root's password for su (BR2_TARGET_ENABLE_ROOT_LOGIN stays off in
+	# common.fragment, so root starts locked).
+	hash=$("${HOST_DIR:?}/bin/mkpasswd" -m sha-256 esp32s31)
+	sed -i "s|^root:[^:]*:|root:$hash:|" "$1/etc/shadow"
+	printf '# Read by /etc/init.d/S50dropbear.  -w: no root login over SSH;\n# greg logs in with a password or a key, then uses su or sudo.\nDROPBEAR_ARGS="-w"\n' \
+		>"$1/etc/default/dropbear"
+	# The motd of rootfs-overlay-esp32s31 describes the WROOM-3 module.
+	sed -i 's|^Linux on the ESP32-S31-WROOM-3-N16R16V: .*|Linux on the Waveshare ESP32-S31-Zero: RV32 at 320 MHz, 32 MiB PSRAM, 32 MiB flash.|' \
+		"$1/etc/motd"
+	grep -q 'ESP32-S31-Zero' "$1/etc/motd" ||
+		{ echo "post-build.sh: the motd line was not replaced" >&2; exit 1; }
+	grep -q '^%sudo ALL=(ALL:ALL) ALL' "$1/etc/sudoers" ||
+		{ echo "post-build.sh: no %sudo rule in /etc/sudoers" >&2; exit 1; }
+fi
 
 # ROOT BIN LIBEXEC START: move BIN to LIBEXEC; in its place, a wrapper that
 # runs START first.

@@ -1,0 +1,12 @@
+# An ESP32-S31 with 32 MB of flash: partitions-flashroot.csv up to the
+# kernel, then a 21.9 MiB squashfs root and a 4 MiB UBIFS overlay up to the
+# end of the flash.  rootfs and data must be adjacent and 64 KiB aligned;
+# esp32s31_s31usb.dts has the same layout.
+# Name,   Type, SubType, Offset,    Size,      Flags
+nvs,      data, nvs,     0x9000,    0x6000,
+phy_init, data, phy,     0xF000,    0x1000,
+opensbi,  data, 0x40,    0x10000,   0x40000,
+factory,  app,  factory, 0x50000,   0x1C0000,
+linux,    data, 0x40,    0x210000,  0x400000,
+rootfs,   data, 0x40,    0x610000,  0x15F0000,
+data,     data, 0x40,    0x1C00000, 0x400000,

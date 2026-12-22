@@ -40,3 +40,12 @@ define MOSQUITTO_REMOVE_RR
 	rm -f $(TARGET_DIR)/usr/bin/mosquitto_rr
 endef
 MOSQUITTO_POST_INSTALL_TARGET_HOOKS += MOSQUITTO_REMOVE_RR
+
+# vim for the flash root of s31usb: the normal feature set (with syntax
+# highlighting and visual block, without the scripting interfaces), and
+# without the bundled packs and tools, which need the runtime anyway.
+VIM_CONF_OPTS += --with-features=normal
+define VIM_REMOVE_EXTRAS
+	rm -rf $(TARGET_DIR)/usr/share/vim/vim*/pack $(TARGET_DIR)/usr/share/vim/vim*/tools
+endef
+VIM_POST_INSTALL_TARGET_HOOKS += VIM_REMOVE_EXTRAS

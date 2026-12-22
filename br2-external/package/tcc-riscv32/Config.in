@@ -1,0 +1,13 @@
+config BR2_PACKAGE_TCC_RISCV32
+	bool "tcc-riscv32"
+	depends on BR2_RISCV_32
+	depends on BR2_TOOLCHAIN_USES_MUSL
+	depends on !BR2_STATIC_LIBS # libgcc_s.so.1
+	help
+	  The Tiny C Compiler, with the RV32 (ilp32, soft-float) code
+	  generator and linker of the tcc-riscv32 fork: it compiles and
+	  links C programs on the board.  The package also installs the
+	  musl headers and C start files that it needs.  Run-time helpers
+	  (soft-float, 64-bit division) come from libgcc_s.so.1.
+
+	  https://github.com/sellicott/tcc-riscv32

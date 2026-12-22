@@ -45,10 +45,13 @@ OPENSBI_PATCHES := $(sort $(wildcard opensbi/patches/*.patch))
 # The loader config of the board: the common defaults, then the board.
 SDKCONFIG_DEFAULTS := sdkconfig.defaults;sdkconfig.defaults.$(BOARD)
 # The LCD DMA bypasses the cache: an uncached frame buffer when the LCD is on.
-FB_UNCACHED := $(shell grep -q '^CONFIG_ESP_CONSOLE_SECONDARY_NONE=y' \
+FB_UNCACHED := $(shell grep -q '^CONFIG_S31_LINUX_DISPLAY=y' \
 	bootloader/sdkconfig.defaults.$(BOARD) && echo 1 || echo 0)
 # The LCD uses the USB Serial/JTAG pins: the USB console only without the LCD.
 USB_CONSOLE := $(if $(filter 1,$(FB_UNCACHED)),0,1)
+# The PSRAM of hart 1: PSRAM_SIZE of boards/<board>.conf, else 16 MiB.  The
+# loader takes it from CONFIG_S31_LINUX_PSRAM_SIZE, the kernel from its DTS.
+PSRAM_SIZE := $(or $(shell sed -n 's/^PSRAM_SIZE=//p' boards/$(BOARD).conf),0x01000000)
 
 # Buildroot runs on Linux: on macOS in a container, with its output in a
 # volume (virtiofs is slow).  scripts/buildroot.sh has the steps.
@@ -203,7 +206,8 @@ opensbi: ## the patched OpenSBI fw_jump
 		PLATFORM_DIR="$(CURDIR)/opensbi/platform" PLATFORM=esp32s31 \
 		O="$(OPENSBI_OUT)" CROSS_COMPILE="$(CROSS_COMPILE)" \
 		ESP32S31_FB_UNCACHED=$(FB_UNCACHED) \
-		ESP32S31_USB_SERIAL_JTAG_CONSOLE=$(USB_CONSOLE)
+		ESP32S31_USB_SERIAL_JTAG_CONSOLE=$(USB_CONSOLE) \
+		ESP32S31_PSRAM_SIZE=$(PSRAM_SIZE)
 	@cp "$(OPENSBI_OUT)/platform/esp32s31/firmware/fw_jump.elf" "$(BUILD_DIR)/opensbi.elf"
 	@cp "$(OPENSBI_OUT)/platform/esp32s31/firmware/fw_jump.bin" "$(BUILD_DIR)/opensbi.bin"
 

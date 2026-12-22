@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: GPL-2.0+
+/*
+ * An ESP32-S31 with 32 MB flash and 32 MB PSRAM whose only port is the native
+ * USB Serial/JTAG (board s31usb).  The console is ttyGS0 on that port, next
+ * to JTAG; UART0 is ttyS0.  Wi-Fi and Bluetooth as on the module; the root
+ * is in the flash window of the firmware (partitions-s31usb.csv).
+ */
+/dts-v1/;
+#include "esp32s31.dts"
+
+/ {
+	model = "Espressif ESP32-S31 (32 MB flash, 32 MB PSRAM, USB console)";
+
+	/*
+	 * /dev/console is the USB Serial/JTAG.  With stdout-path on UART0
+	 * (esp32s31.dts), the kernel would make ttyS0 the preferred console
+	 * when it registers, whatever the order of console= in the command
+	 * line, and the output of init would go to the unconnected UART.
+	 */
+	chosen {
+		stdout-path = &usb_serial_jtag;
+	};
+
+	/*
+	 * All 32 MiB of the PSRAM (CONFIG_S31_LINUX_PSRAM_SIZE of the loader,
+	 * ESP32S31_PSRAM_SIZE of OpenSBI).  The reserved areas of esp32s31.dtsi
+	 * stay where they are, below 16 MiB.
+	 */
+	memory@50000000 {
+		reg = <0x50000000 0x02000000>;
+	};
+
+	soc {
+		/*
+		 * The CDC-ACM port of the USB Serial/JTAG: matrix source 2 on
+		 * CLIC input 41.  Input 40 is the second GPIO interrupt of
+		 * &pinctrl, a chained handler that cannot be shared.
+		 */
+		usb_serial_jtag: serial@20391000 {
+			compatible = "esp,esp32s31-usb-serial-jtag";
+			reg = <0x20391000 0x1000>;
+			interrupt-parent = <&clic>;
+			interrupts = <41 2 IRQ_TYPE_LEVEL_HIGH>;
+		};
+	};
+};
+
+/* The rootfs and data partitions of partitions-s31usb.csv. */
+&wifi {
+	flash {
+		partitions {
+			/delete-node/ partition@0;
+			/delete-node/ partition@800000;
+
+			partition@0 {
+				label = "rootfs";
+				reg = <0x0 0x15f0000>;
+				read-only;
+			};
+
+			partition@15f0000 {
+				label = "data";
+				reg = <0x15f0000 0x400000>;
+			};
+		};
+	};
+};
+
+/* Waveshare ESP32-S31-Zero: WS2812B RGB LED on GPIO60, driven by RMT channel 0. */
+&pinctrl {
+	led_cfg: led-cfg {
+		led-pins {
+			pinmux = <ESP32S31_MATRIX_OUT(60, ESP32S31_SIG_RMT_OUT0)>;
+		};
+	};
+};
+
+&rgb_led {
+	pinctrl-names = "default";
+	pinctrl-0 = <&led_cfg>;
+	status = "okay";
+};

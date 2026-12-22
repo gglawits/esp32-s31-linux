@@ -7,4 +7,13 @@ config S31_LINUX_DISPLAY
         The loader starts the panel and keeps its frame buffer at
         0x50F40000 for Linux.  sdkconfig.defaults.korvo1 sets it.
 
+config S31_LINUX_PSRAM_SIZE
+    hex "PSRAM for Linux and OpenSBI (bytes, a power of two)"
+    default 0x1000000
+    help
+        The PSRAM at 0x50000000 that hart 1 may use and that hart 0 is
+        locked out of.  16 MiB on the ESP32-S31-WROOM-3-N16R16V; 32 MiB on
+        a chip with 32 MiB of PSRAM.  The device tree of the board and
+        ESP32S31_PSRAM_SIZE of OpenSBI must give the same size.
+
 endmenu

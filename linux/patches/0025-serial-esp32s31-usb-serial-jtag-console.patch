@@ -1,0 +1,37 @@
+From: s31usb <s31usb@localhost>
+Subject: [PATCH] serial: esp32s31: USB Serial/JTAG console (ttyGS)
+
+Build drivers/tty/serial/esp32_acm.c (linux/ of this repository), the
+CDC-ACM port of the USB Serial/JTAG controller, for the ESP32-S31.  Linux 7
+no longer has the driver of the ESP32-S3; the s31usb board, whose only port
+is the USB Serial/JTAG, has its console there.
+
+---
+--- a/drivers/tty/serial/Kconfig
++++ b/drivers/tty/serial/Kconfig
+@@ -1607,5 +1607,18 @@
+ 	  and an earlycon.  If you compile it as a module, the module name
+ 	  is esp32_uart.
+ 
++config SERIAL_ESP32_ACM
++	tristate "Espressif ESP32 USB Serial/JTAG console support"
++	depends on SOC_ESP32S31 || (COMPILE_TEST && OF)
++	select SERIAL_CORE
++	select SERIAL_CORE_CONSOLE
++	select SERIAL_EARLYCON
++	help
++	  Driver for the CDC-ACM port of the USB Serial/JTAG controller of
++	  the Espressif ESP32-S3 and ESP32-S31, which shares its USB port
++	  with the JTAG adapter.  The driver gives the ttyGS serial console
++	  and an earlycon.  If you compile it as a module, the module name
++	  is esp32_acm.
++
+ config SERIAL_MCTRL_GPIO
+ 	tristate
+--- a/drivers/tty/serial/Makefile
++++ b/drivers/tty/serial/Makefile
+@@ -99,3 +99,4 @@
+ obj-$(CONFIG_KGDB_SERIAL_CONSOLE) += kgdboc.o
+ obj-$(CONFIG_SERIAL_NUVOTON_MA35D1) += ma35d1_serial.o
+ obj-$(CONFIG_SERIAL_ESP32)		+= esp32_uart.o
++obj-$(CONFIG_SERIAL_ESP32_ACM)	+= esp32_acm.o

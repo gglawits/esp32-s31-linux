@@ -46,7 +46,7 @@
 #define KERNEL_MAGIC2_OFFSET        0x38U
 #define KERNEL_MAGIC2               0x05435352U
 #define KERNEL_SIZE_MAGIC           0x455A4953U
-#define PSRAM_PMA_SIZE              0x01000000U
+#define PSRAM_PMA_SIZE              ((uint32_t)CONFIG_S31_LINUX_PSRAM_SIZE)
 #define PSRAM_UNCACHED_BASE         0xC0000000U
 #define LINUX_HART                  1U
 
@@ -301,6 +301,11 @@ static bool load_kernel_partition(void)
     image_size = manifest.image_size;
 
     psram_size = esp_psram_get_size();
+    if (psram_size < PSRAM_PMA_SIZE) {
+        ESP_LOGE(TAG, "PSRAM has 0x%08x bytes, the build needs 0x%08x",
+                 (unsigned)psram_size, (unsigned)PSRAM_PMA_SIZE);
+        return false;
+    }
     if (KERNEL_LOAD_ADDR + image_size > PSRAM_BASE + psram_size) {
         ESP_LOGE(TAG, "kernel range exceeds PSRAM size 0x%08x",
                  (unsigned)psram_size);

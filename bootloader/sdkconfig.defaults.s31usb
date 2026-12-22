@@ -1,0 +1,14 @@
+# An ESP32-S31 with 32 MB of flash and 32 MB of PSRAM, with the native USB
+# Serial/JTAG as its only port.  The Makefile adds this file to
+# sdkconfig.defaults for BOARD=s31usb.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-s31usb.csv"
+# 32 MB of flash (GD25Q256): the cache reads above 16 MB with 4-byte
+# addresses, for the root window that hart 0 maps for Linux.
+CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y
+# Linux gets all 32 MiB of the PSRAM (esp32s31_s31usb.dts).
+CONFIG_S31_LINUX_PSRAM_SIZE=0x2000000
+# Linux has the USB Serial/JTAG as its console (ttyGS0): the firmware on
+# hart 0 keeps its log on UART0 only, so that the two do not share the port.
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y

@@ -1,0 +1,72 @@
+# An ESP32-S31 with 32 MB flash and 32 MB PSRAM whose only port is the native
+# USB Serial/JTAG: the console is ttyGS0 on that port (linux-s31usb.fragment,
+# post-build.sh).  The root is in the flash (flashroot.fragment), with 21.9
+# MiB for the squashfs: the tools of the disk boards and more fit.
+#
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/rootfs-overlay $(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/rootfs-overlay-flashroot $(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/rootfs-overlay-esp32s31 $(BR2_EXTERNAL_ESP32S31_PATH)/../local-overlay"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/linux-headless.fragment $(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/linux-esp32s31.fragment $(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/linux-s31usb.fragment"
+#
+# Shells and the GNU userland.
+BR2_PACKAGE_BASH=y
+BR2_PACKAGE_COREUTILS=y
+BR2_PACKAGE_FINDUTILS=y
+BR2_PACKAGE_DIFFUTILS=y
+BR2_PACKAGE_GREP=y
+BR2_PACKAGE_SED=y
+BR2_PACKAGE_GAWK=y
+BR2_PACKAGE_TAR=y
+BR2_PACKAGE_PROCPS_NG=y
+BR2_PACKAGE_LESS=y
+BR2_PACKAGE_FILE=y
+BR2_PACKAGE_TREE=y
+BR2_PACKAGE_BC=y
+BR2_PACKAGE_PV=y
+# Editors and the terminal.
+# nano, and vim below.
+BR2_PACKAGE_NANO=y
+BR2_PACKAGE_TMUX=y
+BR2_PACKAGE_HTOP=y
+BR2_PACKAGE_NCDU=y
+BR2_PACKAGE_NNN=y
+# BR2_PACKAGE_FASTFETCH is not set (room for sudo)
+# Network tools.
+BR2_PACKAGE_WGET=y
+BR2_PACKAGE_LIBOPENSSL_BIN=y
+BR2_PACKAGE_TCPDUMP=y
+# BR2_PACKAGE_LINKS is not set (room for vim)
+BR2_PACKAGE_MOSQUITTO=y
+BR2_PACKAGE_BLUEZ5_UTILS_TOOLS=y
+BR2_PACKAGE_BLUEZ5_UTILS_DEPRECATED=y
+# Lua with its common modules.
+BR2_PACKAGE_LUAFILESYSTEM=y
+BR2_PACKAGE_LUASOCKET=y
+BR2_PACKAGE_LUASEC=y
+BR2_PACKAGE_LUAPOSIX=y
+BR2_PACKAGE_LUA_CJSON=y
+BR2_PACKAGE_LPEG=y
+# MicroPython.  CPython 3 does not fit: with it the root was 33.3 MB for
+# 21.9 MiB (it alone took about 8.6 MB of the squashfs).
+BR2_PACKAGE_MICROPYTHON=y
+# The Tiny C Compiler, with the libc headers to compile on the board.
+BR2_PACKAGE_TCC_RISCV32=y
+# Data, compression, hardware and debugging.
+BR2_PACKAGE_JQ=y
+BR2_PACKAGE_SQLITE=y
+BR2_PACKAGE_XZ=y
+BR2_PACKAGE_ZSTD=y
+BR2_PACKAGE_BZIP2=y
+BR2_PACKAGE_I2C_TOOLS=y
+BR2_PACKAGE_DTC=y
+BR2_PACKAGE_DTC_PROGRAMS=y
+BR2_PACKAGE_MEMTESTER=y
+BR2_PACKAGE_COREMARK=y
+BR2_PACKAGE_STRACE_RV32=y
+BR2_TARGET_TZ_INFO=y
+# vim without its runtime files (syntax, help): the binary fits in the flash.
+BR2_PACKAGE_VIM=y
+# BR2_PACKAGE_VIM_RUNTIME is not set
+# The user greg (password esp32s31) in the sudo group.  post-build.sh
+# gives root the password esp32s31 for su, and refuses its direct login on
+# the consoles (an empty /etc/securetty) and over SSH (dropbear -w).
+BR2_ROOTFS_USERS_TABLES="$(BR2_EXTERNAL_ESP32S31_PATH)/board/esp32s31/users-s31usb.table"
+BR2_PACKAGE_SUDO=y
