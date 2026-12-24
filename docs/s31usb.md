@@ -20,9 +20,13 @@ Serial/JTAG of the chip.
 - **RGB LED.** The WS2812B on GPIO60, as `/sys/class/leds/rgb:status`.
 - **Userland.** bash, GNU coreutils, curl, Lua with modules, MicroPython,
   vim (normal features, no runtime files), nano, tmux, htop, jq, sqlite3,
-  strace, sudo and TinyCC (`br2-external/package/tcc-riscv32`). TinyCC
-  compiles int and pointer code; `float`, `double` and `long long` are not
-  implemented in this riscv32 port.
+  strace, sudo and TinyCC 0.9.28rc (`br2-external/package/tcc-s31`), with
+  `float`, `double`, `long long` and `long double`. `file` is left out to
+  make room. The tcc-s31 package is a prebuilt binary with no source:
+  `patch-fpu.py` replaces the 28 FPU CSR accesses (`frrm`, `csrs fflags`)
+  of its soft-float routines, which killed it with SIGILL on this
+  FPU-less rv32imac core. Its headers in `files/sysinclude` are musl's,
+  fixed up for riscv32, plus Linux UAPI headers.
 - **Users.** `greg` (password `esp32s31`) is in the `sudo` group; root has
   the password `esp32s31` for `su`. Root cannot log in directly: the
   consoles ask for a login and `/etc/securetty` is empty, and dropbear runs

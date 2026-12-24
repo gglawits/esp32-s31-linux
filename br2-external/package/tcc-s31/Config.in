@@ -1,0 +1,12 @@
+config BR2_PACKAGE_TCC_S31
+	bool "tcc-s31"
+	depends on BR2_RISCV_32
+	depends on BR2_TOOLCHAIN_USES_MUSL
+	depends on !BR2_STATIC_LIBS
+	help
+	  A prebuilt TinyCC 0.9.28rc for riscv32 musl soft-float, with
+	  float, double, long long and long double.  Only the binary is
+	  available, no source: patch-fpu.py removes the FPU instructions
+	  that its soft-float routines contained.  Installs /usr/bin/tcc
+	  and its files in /usr/lib/tcc (libtcc1.ar, runmain.o, headers).
+	  Do not select it with tcc-riscv32: both install /usr/bin/tcc.

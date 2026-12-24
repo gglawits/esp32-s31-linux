@@ -17,7 +17,7 @@ BR2_PACKAGE_GAWK=y
 BR2_PACKAGE_TAR=y
 BR2_PACKAGE_PROCPS_NG=y
 BR2_PACKAGE_LESS=y
-BR2_PACKAGE_FILE=y
+# BR2_PACKAGE_FILE is not set (room for tcc-s31)
 BR2_PACKAGE_TREE=y
 BR2_PACKAGE_BC=y
 BR2_PACKAGE_PV=y
@@ -47,8 +47,8 @@ BR2_PACKAGE_LPEG=y
 # MicroPython.  CPython 3 does not fit: with it the root was 33.3 MB for
 # 21.9 MiB (it alone took about 8.6 MB of the squashfs).
 BR2_PACKAGE_MICROPYTHON=y
-# The Tiny C Compiler, with the libc headers to compile on the board.
-BR2_PACKAGE_TCC_RISCV32=y
+# The Tiny C Compiler (prebuilt, with float and long long), and its headers.
+BR2_PACKAGE_TCC_S31=y
 # Data, compression, hardware and debugging.
 BR2_PACKAGE_JQ=y
 BR2_PACKAGE_SQLITE=y
